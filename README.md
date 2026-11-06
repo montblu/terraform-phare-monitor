@@ -20,8 +20,7 @@ No modules.
 
 | Name | Type |
 | ---- | ---- |
-| [phare_alert_rule.incident_created](https://registry.terraform.io/providers/phare/phare/latest/docs/resources/alert_rule) | resource |
-| [phare_alert_rule.incident_recovered](https://registry.terraform.io/providers/phare/phare/latest/docs/resources/alert_rule) | resource |
+| [phare_alert_rule.webhook_events](https://registry.terraform.io/providers/phare/phare/latest/docs/resources/alert_rule) | resource |
 | [phare_integration_outgoing_webhook.outgoing_webhook](https://registry.terraform.io/providers/phare/phare/latest/docs/resources/integration_outgoing_webhook) | resource |
 | [phare_project.this](https://registry.terraform.io/providers/phare/phare/latest/docs/resources/project) | resource |
 | [phare_uptime_monitor_http.ping](https://registry.terraform.io/providers/phare/phare/latest/docs/resources/uptime_monitor_http) | resource |
@@ -30,8 +29,9 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
-| <a name="input_alert_rule"></a> [alert\_rule](#input\_alert\_rule) | Values used in the phare\_alert\_rule resources for incidents created and recovered. | <pre>object({<br/>    incident_created = object({<br/>      scope      = optional(string, "project")<br/>      rate_limit = optional(number, 5)<br/><br/>      event_settings_json       = optional(string)<br/>      integration_settings_json = optional(string)<br/>    })<br/>    incident_recovered = object({<br/>      scope      = optional(string, "project")<br/>      rate_limit = optional(number, 5)<br/><br/>      event_settings_json       = optional(string)<br/>      integration_settings_json = optional(string)<br/>    })<br/>  })</pre> | <pre>{<br/>  "incident_created": {},<br/>  "incident_recovered": {}<br/>}</pre> | no |
+| <a name="input_alert_rules"></a> [alert\_rules](#input\_alert\_rules) | Values used in the phare\_alert\_rule resources for integrations | <pre>object({<br/>    webhook = optional(map(object({<br/>      scope      = optional(string, "project")<br/>      rate_limit = optional(number, 5)<br/><br/>      event = string # Event Type to be created<br/><br/>      event_settings_json       = optional(string)<br/>      integration_settings_json = optional(string)<br/>    })))<br/>  })</pre> | <pre>{<br/>  "webhook": null<br/>}</pre> | no |
 | <a name="input_integration_webhook"></a> [integration\_webhook](#input\_integration\_webhook) | Values used in the resource phare\_integration\_outgoing\_webhook. | <pre>object({<br/>    name = string<br/>    settings = object({<br/>      url    = string<br/>      secret = string<br/>    })<br/>  })</pre> | n/a | yes |
+| <a name="input_pagerduty_values"></a> [pagerduty\_values](#input\_pagerduty\_values) | Values needed for the pagerduty integration webhook to use on the default alerts. | <pre>object({<br/>    routing_key = string<br/>    dedup_key   = string<br/>    environment = string<br/>    is_prod     = bool<br/>  })</pre> | <pre>{<br/>  "dedup_key": "",<br/>  "environment": "",<br/>  "is_prod": false,<br/>  "routing_key": ""<br/>}</pre> | no |
 | <a name="input_project"></a> [project](#input\_project) | Values used in the resource phare\_project. | <pre>object({<br/>    settings = object({<br/>      use_incident_ai              = optional(bool, false)<br/>      use_incident_merging         = optional(bool, false)<br/>      incident_merging_time_window = optional(number, 60)<br/>    })<br/>  })</pre> | <pre>{<br/>  "settings": {}<br/>}</pre> | no |
 | <a name="input_resource_name"></a> [resource\_name](#input\_resource\_name) | Resource name value used in the module. | `string` | n/a | yes |
 | <a name="input_services_http_monitor"></a> [services\_http\_monitor](#input\_services\_http\_monitor) | List with values the services to be monitored in phare\_uptime\_monitor\_http. | `map(map(string))` | n/a | yes |
