@@ -68,31 +68,21 @@ resource "phare_uptime_monitor_http" "ping" {
 resource "phare_integration_outgoing_webhook" "outgoing_webhook" {
   name = "${var.resource_name}-${var.integration_webhook.name}"
   settings = {
-    url    = var.integration_webhook.settings.url
+    url    = var.integration_webhook.settings.url # If the default value is used it will create an pagerduty integration
     secret = var.integration_webhook.settings.secret
   }
 }
 
-resource "phare_alert_rule" "incident_created" {
+# Creates the alert rules defined
+# If the webhook integration is an pagerduty one and no alert rules were defined, it will create two default alerts defined in locals 
+resource "phare_alert_rule" "webhook_events" {
+  for_each       = (var.integration_webhook.settings.url == local.default_pagerduty.url_api && var.alert_rules.webhook == null) ? local.default_pagerduty.alert_rules : var.alert_rules.webhook
   project_scope  = phare_project.this.slug
-  event          = local.alert_rules.incident_created.event # Fixed value?
-  scope          = var.alert_rule.incident_created.scope
-  integration_id = phare_integration_outgoing_webhook.outgoing_webhook.id # <-- Change Integration ID to match with the resource
-  rate_limit     = var.alert_rule.incident_created.rate_limit
+  event          = each.value.event
+  scope          = each.value.scope
+  integration_id = phare_integration_outgoing_webhook.outgoing_webhook.id
+  rate_limit     = each.value.rate_limit
 
-  event_settings = var.alert_rule.incident_created.event_settings_json
-
-  integration_settings = var.alert_rule.incident_created.integration_settings_json
-}
-
-resource "phare_alert_rule" "incident_recovered" {
-  project_scope  = phare_project.this.slug
-  event          = local.alert_rules.incident_recovered.event # Fixed value?
-  scope          = var.alert_rule.incident_recovered.scope
-  integration_id = phare_integration_outgoing_webhook.outgoing_webhook.id # <-- Change Integration ID to match with the resource
-  rate_limit     = var.alert_rule.incident_recovered.rate_limit
-
-  event_settings = var.alert_rule.incident_recovered.event_settings_json
-
-  integration_settings = var.alert_rule.incident_recovered.integration_settings_json
+  event_settings       = each.value.event_settings_json
+  integration_settings = each.value.integration_settings_json
 }

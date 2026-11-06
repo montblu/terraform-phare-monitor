@@ -67,27 +67,21 @@ variable "uptime_monitor_http" {
   })
 }
 
-variable "alert_rule" {
-  description = "Values used in the phare_alert_rule resources for incidents created and recovered."
+variable "alert_rules" {
+  description = "Values used in the phare_alert_rule resources for integrations"
   type = object({
-    incident_created = object({
+    webhook = optional(map(object({
       scope      = optional(string, "project")
       rate_limit = optional(number, 5)
 
-      event_settings_json       = optional(string)
-      integration_settings_json = optional(string)
-    })
-    incident_recovered = object({
-      scope      = optional(string, "project")
-      rate_limit = optional(number, 5)
+      event = string # Event Type to be created
 
       event_settings_json       = optional(string)
       integration_settings_json = optional(string)
-    })
+    })))
   })
   default = {
-    incident_created   = {}
-    incident_recovered = {}
+    webhook = null
   }
 }
 
@@ -100,5 +94,20 @@ variable "integration_webhook" {
       secret = string
     })
   })
-  sensitive = true
+}
+
+variable "pagerduty_values" {
+  description = "Values needed for the pagerduty integration webhook to use on the default alerts."
+  type = object({
+    routing_key = string
+    dedup_key   = string
+    environment = string
+    is_prod     = bool
+  })
+  default = {
+    routing_key = ""
+    dedup_key   = ""
+    environment = ""
+    is_prod     = false
+  }
 }
