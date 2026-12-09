@@ -51,7 +51,7 @@ resource "phare_uptime_monitor_http" "ping" {
       for_each = var.uptime_monitor_http.success_assertions.response_header
       content {
         operator = response_header.value["operator"]
-        selector = response_header.value["seletor"]
+        selector = response_header.value["selector"]
         value    = response_header.value["value"]
       }
     }
